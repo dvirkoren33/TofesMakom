@@ -44,7 +44,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:hint="הקלד שם של יישוב..."
-        android:inputType="textPersonName"
+        android:inputType="textNoSuggestions"
+        android:imeOptions="actionDone"
         android:textSize="16sp" />
 
     <Button
@@ -65,7 +66,7 @@
         android:id="@+id/btnFinishGame"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="סיים משחק ושמור שיא בענן"
+        android:text="סיים משחק ושמור שיא"
         android:backgroundTint="#D32F2F"
         android:textColor="#FFFFFF"
         android:layout_marginTop="8dp" />

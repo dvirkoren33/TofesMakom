@@ -1,6 +1,6 @@
 plugins {
     id("com.android.application")
-    alias(libs.plugins.google.gms.google.services)
+  //  alias(libs.plugins.google.gms.google.services)
 }
 
 android {

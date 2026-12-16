@@ -1,18 +1,19 @@
 package com.example.tofesmakom;
 
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.Button;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.Query;
-import com.google.firebase.firestore.QueryDocumentSnapshot;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class LeaderboardActivity extends AppCompatActivity {
@@ -20,7 +21,6 @@ public class LeaderboardActivity extends AppCompatActivity {
     private RecyclerView rvLeaderboard;
     private LeaderboardAdapter adapter;
     private List<ScoreItem> scoreList;
-    private FirebaseFirestore db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -31,34 +31,41 @@ public class LeaderboardActivity extends AppCompatActivity {
         rvLeaderboard.setLayoutManager(new LinearLayoutManager(this));
 
         scoreList = new ArrayList<>();
+        loadLocalScores();
+
         adapter = new LeaderboardAdapter(scoreList);
         rvLeaderboard.setAdapter(adapter);
-
-        // אתחול Firebase Firestore והאזנה בזמן אמת
-        db = FirebaseFirestore.getInstance();
-        listenToLeaderboardUpdates();
 
         Button btnBackToMain = findViewById(R.id.btnBackToMain);
         btnBackToMain.setOnClickListener(v -> finish());
     }
 
-    private void listenToLeaderboardUpdates() {
-        db.collection("scores")
-                .orderBy("score", Query.Direction.DESCENDING)
-                .addSnapshotListener((value, error) -> {
-                    if (error != null) {
-                        Toast.makeText(this, "שגיאה בטעינת נתונים: " + error.getMessage(), Toast.LENGTH_SHORT).show();
-                        return;
-                    }
+    private void loadLocalScores() {
+        scoreList.clear();
 
-                    if (value != null) {
-                        scoreList.clear();
-                        for (QueryDocumentSnapshot doc : value) {
-                            ScoreItem item = doc.toObject(ScoreItem.class);
-                            scoreList.add(item);
-                        }
-                        adapter.notifyDataSetChanged();
-                    }
-                });
+        // נתוני דמה ראשוניים לטבלה
+        scoreList.add(new ScoreItem("נועה כהן", 500, "12/12/2026"));
+        scoreList.add(new ScoreItem("עומר לוי", 400, "14/12/2026"));
+        scoreList.add(new ScoreItem("מאיה אברהם", 300, "15/12/2026"));
+
+        // טעינת שיאים שנשמרו ממשחקים במכשיר
+        try {
+            SharedPreferences prefs = getSharedPreferences("TofesMakomScores", Context.MODE_PRIVATE);
+            String existingJson = prefs.getString("scores_list", "[]");
+            JSONArray jsonArray = new JSONArray(existingJson);
+
+            for (int i = 0; i < jsonArray.length(); i++) {
+                JSONObject obj = jsonArray.getJSONObject(i);
+                String name = obj.getString("playerName");
+                int score = obj.getInt("score");
+                String date = obj.getString("date");
+                scoreList.add(new ScoreItem(name, score, date));
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        // מיון מהגבוה לנמוך
+        Collections.sort(scoreList, (a, b) -> Integer.compare(b.getScore(), a.getScore()));
     }
 }
